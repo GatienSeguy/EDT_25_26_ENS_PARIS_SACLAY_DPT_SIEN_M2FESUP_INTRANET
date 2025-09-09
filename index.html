@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M2FeSuP - ENS Paris-Saclay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', 'Roboto', sans-serif;
+            background: #f8f9fa;
+            color: #202124;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #dadce0;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(60,64,67,0.15);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: #4285f4;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: 400;
+            color: #202124;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: #5f6368;
+            transition: background-color 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: #f1f3f4;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 16px 24px;
+        }
+
+        .current-date {
+            font-size: 22px;
+            font-weight: 400;
+            color: #202124;
+            min-width: 200px;
+        }
+
+        .today-btn {
+            background: none;
+            border: 1px solid #dadce0;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            color: #202124;
+            transition: all 0.15s ease;
+        }
+
+        .today-btn:hover {
+            border-color: #4285f4;
+            color: #4285f4;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: white;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .view-btn {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            color: #5f6368;
+            transition: all 0.15s ease;
+        }
+
+        .view-btn.active {
+            background: #4285f4;
+            color: white;
+        }
+
+        .calendar-container {
+            max-width: 1200px;
+            margin: 0 auto 24px auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(60,64,67,0.15);
+            overflow: hidden;
+        }
+
+        /* Vue Jour */
+        .day-view {
+            display: block;
+        }
+
+        .day-header {
+            padding: 24px;
+            border-bottom: 1px solid #dadce0;
+            text-align: center;
+            background: #f8f9fa;
+        }
+
+        .day-title {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 4px;
+            color: #202124;
+        }
+
+        .day-subtitle {
+            color: #5f6368;
+            font-size: 14px;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            border-collapse: collapse;
+        }
+
+        .time-header {
+            background: #f8f9fa;
+            border-right: 1px solid #dadce0;
+            border-bottom: 1px solid #dadce0;
+            padding: 16px 12px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 14px;
+            color: #5f6368;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .time-slot {
+            border-right: 1px solid #dadce0;
+            border-bottom: 1px solid #dadce0;
+            padding: 16px;
+            background: white;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .event-card {
+            background: #fff;
+            border: 1px solid #dadce0;
+            border-left: 4px solid #4285f4;
+            border-radius: 8px;
+            padding: 12px 16px;
+            width: 100%;
+            transition: all 0.15s ease;
+        }
+
+        .event-card:hover {
+            box-shadow: 0 2px 8px rgba(60,64,67,0.15);
+            transform: translateY(-1px);
+        }
+
+        .event-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #202124;
+        }
+
+        .event-details {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .event-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f3f4;
+            color: #5f6368;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .professor-tag {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+
+        .room-tag {
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        .empty-slot {
+            color: #9aa0a6;
+            font-style: italic;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* Vue Semaine */
+        .week-view {
+            display: none;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(5, 1fr);
+            border-collapse: collapse;
+        }
+
+        .week-header {
+            padding: 16px 8px;
+            text-align: center;
+            border-bottom: 1px solid #dadce0;
+            border-right: 1px solid #dadce0;
+            background: #f8f9fa;
+            font-weight: 500;
+            font-size: 14px;
+            color: #202124;
+        }
+
+        .week-time {
+            padding: 12px 8px;
+            text-align: center;
+            border-right: 1px solid #dadce0;
+            border-bottom: 1px solid #dadce0;
+            background: #f8f9fa;
+            font-size: 12px;
+            color: #5f6368;
+            font-weight: 500;
+        }
+
+        .week-cell {
+            border-right: 1px solid #dadce0;
+            border-bottom: 1px solid #dadce0;
+            padding: 8px;
+            min-height: 60px;
+            background: white;
+        }
+
+        .week-event {
+            background: #4285f4;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .week-event:hover {
+            background: #1a73e8;
+        }
+
+        .week-event-title {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .week-event-details {
+            font-size: 9px;
+            opacity: 0.9;
+        }
+
+        /* Types de cours */
+        .auto .event-card { border-left-color: #ea4335; }
+        .auto .week-event { background: #ea4335; }
+
+        .info .event-card { border-left-color: #4285f4; }
+        .info .week-event { background: #4285f4; }
+
+        .en .event-card { border-left-color: #34a853; }
+        .en .week-event { background: #34a853; }
+
+        .ts .event-card { border-left-color: #9c27b0; }
+        .ts .week-event { background: #9c27b0; }
+
+        .java .event-card { border-left-color: #ff9800; }
+        .java .week-event { background: #ff9800; }
+
+        .math .event-card { border-left-color: #673ab7; }
+        .math .week-event { background: #673ab7; }
+
+        .special .event-card { border-left-color: #607d8b; }
+        .special .week-event { background: #607d8b; }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .header {
+                padding: 12px 16px;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .nav-controls {
+                order: -1;
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .date-selector {
+                margin: 12px 16px;
+                justify-content: center;
+            }
+
+            .current-date {
+                font-size: 18px;
+                min-width: auto;
+                text-align: center;
+            }
+
+            .schedule-grid {
+                grid-template-columns: 80px 1fr;
+            }
+
+            .time-header {
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+
+            .time-slot {
+                padding: 12px 8px;
+                min-height: 60px;
+            }
+
+            .event-card {
+                padding: 8px 12px;
+            }
+
+            .event-title {
+                font-size: 14px;
+            }
+
+            .week-grid {
+                grid-template-columns: 60px repeat(5, 1fr);
+                font-size: 12px;
+            }
+
+            .week-header {
+                padding: 12px 4px;
+                font-size: 12px;
+            }
+
+            .week-time {
+                padding: 8px 4px;
+                font-size: 10px;
+            }
+
+            .week-cell {
+                padding: 4px;
+                min-height: 50px;
+            }
+
+            .week-event {
+                font-size: 9px;
+                padding: 2px 4px;
+            }
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-section">
+            <div class="logo">ENS</div>
+            <div class="title">M2FeSuP - École Normale Supérieure Paris-Saclay</div>
+        </div>
+
+        <div class="nav-controls">
+            <button class="today-btn" id="todayBtn">Aujourd'hui</button>
+            <div class="view-toggle">
+                <button class="view-btn active" id="dayViewBtn">Jour</button>
+                <button class="view-btn" id="weekViewBtn">Semaine</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="date-selector">
+        <button class="nav-btn" id="prevBtn">
+            <svg class="icon" viewBox="0 0 24 24">
+                <path d="M15.41 16.58L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.42z"/>
+            </svg>
+        </button>
+        
+        <div class="current-date" id="currentDate">Lundi 2 septembre 2025</div>
+        
+        <button class="nav-btn" id="nextBtn">
+            <svg class="icon" viewBox="0 0 24 24">
+                <path d="M8.59 16.58L13.17 12L8.59 7.41L10 6l6 6-6 6-1.41-1.42z"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="calendar-container">
+        <!-- Vue Jour -->
+        <div class="day-view" id="dayView">
+            <div class="day-header">
+                <div class="day-title" id="dayTitle">Lundi 2 septembre</div>
+                <div class="day-subtitle" id="daySubtitle">Semaine 36</div>
+            </div>
+            <div class="schedule-grid" id="scheduleGrid">
+                <!-- Contenu généré par JavaScript -->
+            </div>
+        </div>
+
+        <!-- Vue Semaine -->
+        <div class="week-view" id="weekView">
+            <div class="week-grid" id="weekGrid">
+                <!-- Contenu généré par JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de données des professeurs
+        const professors = {
+            'AJ': 'Anthony Juton', 'PV': 'Pascal Varoqui', 'FA': 'Fabien Adam',
+            'JPB': 'Jean Pierre Barbot', 'CD': 'Cécile Durieu', 'PEL': 'Pierre-Etienne Lévy',
+            'EH': 'Emmanuel Hoang', 'BLP': 'Bruno Le Pioufle', 'VL': 'Vincent Loyau',
+            'FM': 'Frédéric Mazaleyrat', 'JO': 'Javier Ojeda', 'DC': 'Debernardi Christophe',
+            'JMR': 'Jean Marc Roussel', 'JMX': 'Jean Marcel Rax', 'TR': 'Thomas Rodet',
+            'EV': 'Eric Vourch', 'JSM': 'Jérôme Saint-Martin', 'MGo': 'Michèle Gouiffes',
+            'FB': 'Franck Bimbard', 'AB': 'Arnaud Bournel', 'MA': 'Morgan Almanza',
+            'MAT': 'Mohamed Abbas-Turki', 'TC': 'Thomas Chatain', 'MS': 'Mihaela Sighireanu'
+        };
+
+        // Créneaux horaires fixes
+        const timeSlots = [
+            { period: 'matin', label: '8h00 - 9h15', key: '8h00' },
+            { period: 'matin', label: '9h30 - 10h45', key: '9h30' },
+            { period: 'matin', label: '11h00 - 12h15', key: '11h00' },
+            { period: 'aprem', label: '13h30 - 14h45', key: '13h30' },
+            { period: 'aprem', label: '15h00 - 16h15', key: '15h00' },
+            { period: 'aprem', label: '16h30 - 17h45', key: '16h30' }
+        ];
+
+        // Données du planning (simplifiées par créneaux)
+        const scheduleData = {
+            // Semaine 36
+            '2025-09-02': {
+                '8h00': { course: 'AUTO', details: 'C/TD1', professor: 'JO', room: '2271', type: 'auto' },
+                '13h30': { course: 'EN Fondamentaux', details: 'Fond1 Crs1', professor: 'FA', room: '2Z48', type: 'en' }
+            },
+            '2025-09-03': {
+                '8h00': { course: 'CE1', details: 'Mathématiques', professor: 'MA', room: '2Z48', type: 'math' },
+                '13h30': { course: 'Présentation Leçons', details: 'Préparation', professor: 'MA', room: '2Z48', type: 'math' }
+            },
+            '2025-09-04': {
+                '8h00': { course: 'Journée Portes Ouvertes', details: 'Événement spécial', professor: '', room: '', type: 'special' }
+            },
+            '2025-09-05': {
+                '8h00': { course: 'Soutenances', details: 'Stages M1', professor: '', room: '', type: 'special' },
+                '13h30': { course: 'Soutenances', details: 'Stages M1', professor: '', room: '', type: 'special' }
+            },
+            '2025-09-06': {
+                '8h00': { course: 'Info C++', details: 'C/TP1', professor: 'TR', room: '2271', type: 'info' },
+                '13h30': { course: 'CE2', details: 'Mathématiques', professor: 'MA', room: '2Z48', type: 'math' }
+            },
+            // Semaine 37
+            '2025-09-09': {
+                '8h00': { course: 'Devoir AUTO', details: 'Évaluation', professor: 'JO', room: '1Y40', type: 'auto' },
+                '13h30': { course: 'TS', details: 'C/TD2', professor: 'CD', room: '2268', type: 'ts' }
+            },
+            '2025-09-10': {
+                '8h00': { course: 'CE3 PEL', details: 'Cours magistral', professor: 'PEL', room: '2Z48', type: 'math' },
+                '13h30': { course: 'EN Fondamentaux', details: 'Fond2 TP1', professor: 'JSM', room: '2234', type: 'en' }
+            },
+            '2025-09-11': {
+                '8h00': { course: 'Journée Portes Ouvertes', details: 'Événement spécial', professor: '', room: '', type: 'special' }
+            },
+            '2025-09-12': {
+                '8h00': { course: 'Info C++', details: 'C/TP2', professor: 'TR', room: '2271', type: 'info' },
+                '13h30': { course: 'Reso1', details: 'C/TD1', professor: 'AJ', room: '1268', type: 'math' }
+            },
+            '2025-09-13': {
+                '8h00': { course: 'WEI', details: 'Week-end Intégration', professor: '', room: '', type: 'special' },
+                '13h30': { course: 'WEI', details: 'Week-end Intégration', professor: '', room: '', type: 'special' }
+            },
+            // Semaine 38
+            '2025-09-16': {
+                '8h00': { course: 'Info C++', details: 'C/TP3', professor: 'TR', room: '2271', type: 'info' },
+                '13h30': { course: 'EN Fondamentaux', details: 'Fond3 Crs2', professor: 'JPB', room: '2Z48', type: 'en' }
+            },
+            '2025-09-17': {
+                '8h00': { course: 'GL MS/TR', details: 'LN82+2Z71', professor: 'MS', room: '8h30', type: 'info' },
+                '13h30': { course: 'CE', details: 'EH', professor: 'EH', room: '2Z48', type: 'math' }
+            },
+            '2025-09-18': {
+                '8h00': { course: 'CE', details: 'EH 2Z28 9h-13h', professor: 'EH', room: '2Z28', type: 'math' },
+                '15h00': { course: 'TS', details: 'C/TP4', professor: 'CD', room: '2234 14h', type: 'ts' }
+            },
+            '2025-09-19': {
+                '13h30': { course: 'Présentation Dossier', details: 'Ep', professor: '', room: '1268', type: 'special' }
+            },
+            '2025-09-20': {
+                '8h00': { course: 'ElNum1', details: 'Électronique Numérique', professor: 'FA', room: '2263', type: 'math' },
+                '13h30': { course: 'Reso2', details: 'TP1', professor: 'AJ', room: 'GP 2271', type: 'math' }
+            }
+        };
+
+        // Variables globales
+        let currentDate = new Date('2025-09-02');
+        let currentView = 'day';
+
+        const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+        const monthNames = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 
+                           'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+        // Fonctions utilitaires
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function formatDisplayDate(date) {
+            const dayName = dayNames[date.getDay()];
+            const day = date.getDate();
+            const month = monthNames[date.getMonth()];
+            const year = date.getFullYear();
+            return `${dayName} ${day} ${month} ${year}`;
+        }
+
+        function getWeekNumber(date) {
+            const startDate = new Date('2025-09-01');
+            const diffTime = Math.abs(date - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return Math.floor(diffDays / 7) + 36;
+        }
+
+        function isWeekend(date) {
+            return date.getDay() === 0 || date.getDay() === 6;
+        }
+
+        function getProfessorName(code) {
+            return professors[code] || code;
+        }
+
+        // Fonctions de rendu
+        function createEventTag(label, value, className = '') {
+            if (!value) return '';
+            return `<span class="event-tag ${className}">${label}: ${value}</span>`;
+        }
+
+        function renderDayView() {
+            const dateKey = formatDate(currentDate);
+            const dayData = scheduleData[dateKey] || {};
+            const grid = document.getElementById('scheduleGrid');
+
+            // Mise à jour des titres
+            document.getElementById('dayTitle').textContent = formatDisplayDate(currentDate);
+            document.getElementById('daySubtitle').textContent = `Semaine ${getWeekNumber(currentDate)}`;
+
+            let html = '';
+
+            // Générer toujours la grille complète
+            timeSlots.forEach(slot => {
+                // En-tête de l'heure
+                html += `<div class="time-header">${slot.label}</div>`;
+
+                // Contenu du créneau
+                const eventData = dayData[slot.key];
+                
+                if (eventData) {
+                    html += `
+                        <div class="time-slot ${eventData.type}">
+                            <div class="event-card">
+                                <div class="event-title">${eventData.course}</div>
+                                ${eventData.details ? `<div style="color: #5f6368; margin: 4px 0; font-size: 14px;">${eventData.details}</div>` : ''}
+                                <div class="event-details">
+                                    ${createEventTag('Prof', getProfessorName(eventData.professor), 'professor-tag')}
+                                    ${createEventTag('Salle', eventData.room, 'room-tag')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="time-slot">
+                            <div class="empty-slot">Pas de cours</div>
+                        </div>
+                    `;
+                }
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function renderWeekView() {
+            const grid = document.getElementById('weekGrid');
+            const startOfWeek = new Date(currentDate);
+            startOfWeek.setDate(currentDate.getDate() - (currentDate.getDay() || 7) + 1);
+
+            let html = `
+                <div class="week-header"></div>
+                <div class="week-header">Lundi</div>
+                <div class="week-header">Mardi</div>
+                <div class="week-header">Mercredi</div>
+                <div class="week-header">Jeudi</div>
+                <div class="week-header">Vendredi</div>
+            `;
+
+            timeSlots.forEach(slot => {
+                html += `<div class="week-time">${slot.label}</div>`;
+
+                for (let day = 0; day < 5; day++) {
+                    const cellDate = new Date(startOfWeek);
+                    cellDate.setDate(startOfWeek.getDate() + day);
+                    const dateKey = formatDate(cellDate);
+                    const dayData = scheduleData[dateKey] || {};
+                    const eventData = dayData[slot.key];
+
+                    html += `<div class="week-cell">`;
+
+                    if (eventData) {
+                        html += `
+                            <div class="week-event ${eventData.type}">
+                                <span class="week-event-title">${eventData.course}</span>
+                                <span class="week-event-details">
+                                    ${eventData.professor ? getProfessorName(eventData.professor) + ' • ' : ''}${eventData.room || ''}
+                                </span>
+                            </div>
+                        `;
+                    }
+
+                    html += `</div>`;
+                }
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function updateDisplay() {
+            document.getElementById('currentDate').textContent = formatDisplayDate(currentDate);
+            
+            if (currentView === 'day') {
+                renderDayView();
+            } else {
+                renderWeekView();
+            }
+
+            // Mise à jour des boutons de navigation
+            const startDate = new Date('2025-09-02');
+            const endDate = new Date('2025-10-25');
+            document.getElementById('prevBtn').disabled = currentDate <= startDate;
+            document.getElementById('nextBtn').disabled = currentDate >= endDate;
+        }
+
+        // Fonctions de navigation
+        function goToPreviousDay() {
+            const newDate = new Date(currentDate);
+            newDate.setDate(currentDate.getDate() - 1);
+            currentDate = newDate;
+            updateDisplay();
+        }
+
+        function goToNextDay() {
+            const newDate = new Date(currentDate);
+            newDate.setDate(currentDate.getDate() + 1);
+            currentDate = newDate;
+            updateDisplay();
+        }
+
+        function goToPreviousWeek() {
+            const newDate = new Date(currentDate);
+            newDate.setDate(currentDate.getDate() - 7);
+            currentDate = newDate;
+            updateDisplay();
+        }
+
+        function goToNextWeek() {
+            const newDate = new Date(currentDate);
+            newDate.setDate(currentDate.getDate() + 7);
+            currentDate = newDate;
+            updateDisplay();
+        }
+
+        function goToToday() {
+            const today = new Date();
+            const startDate = new Date('2025-09-02');
+            const endDate = new Date('2025-10-25');
+            
+            if (today >= startDate && today <= endDate) {
+                currentDate = today;
+            } else {
+                currentDate = startDate;
+            }
+            updateDisplay();
+        }
+
+        function setView(view) {
+            currentView = view;
+            
+            // Mise à jour des boutons
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            if (view === 'day') {
+                document.getElementById('dayViewBtn').classList.add('active');
+                document.getElementById('dayView').style.display = 'block';
+                document.getElementById('weekView').style.display = 'none';
+            } else {
+                document.getElementById('weekViewBtn').classList.add('active');
+                document.getElementById('dayView').style.display = 'none';
+                document.getElementById('weekView').style.display = 'block';
+            }
+            
+            updateDisplay();
+        }
+
+        // Event listeners
+        document.getElementById('prevBtn').addEventListener('click', function() {
+            if (currentView === 'day') {
+                goToPreviousDay();
+            } else {
+                goToPreviousWeek();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            if (currentView === 'day') {
+                goToNextDay();
+            } else {
+                goToNextWeek();
+            }
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', goToToday);
+        document.getElementById('dayViewBtn').
